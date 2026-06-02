@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0f0f0f">
+<title>Plano Alimentar</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --bg2: #1a1a1a;
+    --bg3: #222;
+    --border: #2e2e2e;
+    --text: #f0f0f0;
+    --muted: #888;
+    --faint: #444;
+    --green: #4caf7d;
+    --green-bg: #0e2018;
+    --green-text: #4caf7d;
+    --amber: #d4943a;
+    --amber-bg: #1e1608;
+    --blue: #5b9bd5;
+    --blue-bg: #0b1620;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 52px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .header-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -.3px;
+  }
+
+  /* MACROS */
+  .macros {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .macro {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .macro-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .macro-val {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -.5px;
+  }
+  .macro-unit {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-left: 1px;
+  }
+
+  /* TABS */
+  .tabs-wrap {
+    padding: 14px 20px 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+  .tabs {
+    display: flex;
+    gap: 0;
+    min-width: max-content;
+  }
+  .tab {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    background: none;
+    border: none;
+    padding: 8px 16px 12px;
+    cursor: pointer;
+    position: relative;
+    transition: color .15s;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .tab::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 16px; right: 16px;
+    height: 2px;
+    background: var(--green);
+    border-radius: 2px 2px 0 0;
+    transform: scaleX(0);
+    transition: transform .2s;
+  }
+  .tab.on { color: var(--text); }
+  .tab.on::after { transform: scaleX(1); }
+
+  /* CONTENT */
+  .content { padding: 16px 20px; }
+
+  /* MEAL CARDS */
+  .meals { display: flex; flex-direction: column; gap: 10px; }
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px 10px;
+  }
+  .card-icon {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .card-info { flex: 1; min-width: 0; }
+  .card-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .card-time {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    letter-spacing: .02em;
+  }
+  .bg { background: var(--green-bg); color: var(--green-text); }
+  .ba { background: var(--amber-bg); color: var(--amber); }
+  .bi { background: var(--blue-bg); color: var(--blue); }
+
+  .divider { height: 1px; background: var(--border); margin: 0 16px; }
+
+  .foods {
+    list-style: none;
+    padding: 10px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .foods li {
+    font-size: 13px;
+    color: #aaa;
+    line-height: 1.4;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .foods li::before {
+    content: '';
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--faint);
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+
+  /* TIP */
+  .tip {
+    background: var(--green-bg);
+    border: 1px solid #1a3d28;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--green-text);
+    line-height: 1.6;
+    margin-top: 8px;
+    display: flex;
+    gap: 8px;
+  }
+  .tip-icon { flex-shrink: 0; font-size: 15px; margin-top: 1px; }
+
+  /* SHOP LIST */
+  .shop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .progress-info { font-size: 13px; color: var(--muted); }
+  .progress-info strong { color: var(--text); font-weight: 600; }
+  .reset-btn {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: color .15s;
+  }
+  .reset-btn:active { opacity: .7; }
+  .prog-bar-wrap {
+    height: 3px;
+    background: var(--bg3);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .prog-bar {
+    height: 100%;
+    background: var(--green);
+    border-radius: 2px;
+    transition: width .3s ease;
+  }
+  .shop-group { margin-bottom: 12px; }
+  .shop-group-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 0 8px;
+  }
+  .shop-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .shop-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    transition: opacity .2s;
+    -webkit-user-select: none;
+  }
+  .shop-item:last-child { border-bottom: none; }
+  .shop-item.done { opacity: .3; }
+  .shop-item.done .item-name { text-decoration: line-through; }
+
+  .checkbox {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    border: 1.5px solid var(--faint);
+    background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background .15s, border-color .15s;
+  }
+  .checkbox svg {
+    width: 13px; height: 13px;
+    stroke: var(--bg);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  .shop-item.done .checkbox {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .shop-item.done .checkbox svg { opacity: 1; }
+
+  .item-name {
+    font-size: 13px;
+    color: var(--text);
+    flex: 1;
+    line-height: 1.3;
+  }
+  .item-qty {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* section hidden */
+  .section { display: none; }
+  .section.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <p class="header-label">Lean Bulk · Semanal</p>
+  <p class="header-title">Plano alimentar</p>
+</div>
+
+<div class="macros">
+  <div class="macro"><p class="macro-label">Calorias</p><p class="macro-val">3.100<span class="macro-unit">kcal</span></p></div>
+  <div class="macro"><p class="macro-label">Proteína</p><p class="macro-val">180<span class="macro-unit">g</span></p></div>
+  <div class="macro"><p class="macro-label">Carboidrato</p><p class="macro-val">390<span class="macro-unit">g</span></p></div>
+  <div class="macro"><p class="macro-label">Gordura</p><p class="macro-val">80<span class="macro-unit">g</span></p></div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab on" onclick="show('treino',this)">Dia de treino</button>
+    <button class="tab" onclick="show('descanso',this)">Descanso</button>
+    <button class="tab" onclick="show('domingo',this)">Domingo</button>
+    <button class="tab" onclick="show('compras',this)">🛒 Compras</button>
+  </div>
+</div>
+
+<!-- TREINO -->
+<div class="content section active" id="s-treino">
+  <div class="meals">
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon">☕</div>
+        <div class="card-info">
+          <p class="card-name">Café da manhã <span class="badge bg">prep domingo</span></p>
+          <p class="card-time">7h · ~580 kcal</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <ul class="foods">
+        <li>3 ovos mexidos (150 g)</li>
+        <li>2 fatias de pão integral (60 g)</li>
+        <li>1 colher de pasta de amendoim (15 g)</li>
+        <li>200 ml de leite integral</li>
+        <li>1 maçã ou pera (120 g)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon">🍎</div>
+        <div class="card-info">
+          <p class="card-name">Lanche da manhã <span class="badge bg">prep domingo</span></p>
+          <p class="card-time">10h · ~380 kcal</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <ul class="foods">
+        <li>1 pote de iogurte grego integral (170 g)</li>
+        <li>1 colher de pasta de amendoim (15 g)</li>
+        <li>1 maçã, pera ou laranja (120 g)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon">🍽️</div>
+        <div class="card-info">
+          <p class="card-name">Almoço <span class="badge bg">prep domingo</span></p>
+          <p class="card-time">12–13h · ~850 kcal</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <ul class="foods">
+        <li>150 g de frango grelhado (pesado cru ~180 g)</li>
+        <li>150 g de arroz branco cozido (~60 g cru)</li>
+        <li>80 g de feijão cozido (~35 g cru)</li>
+        <li>Salada à vontade (alface, tomate, cenoura)</li>
+        <li>1 colher de sopa de azeite (10 ml)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon">⚡</div>
+        <div class="card-info">
+          <p class="card-name">Pré-treino <span class="badge bi">whey aqui</span></p>
+          <p class="card-time">~1h antes · ~420 kcal</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <ul class="foods">
+        <li>1 xícara de café preto sem açúcar</li>
+        <li>1 scoop de whey (30 g) com água</li>
+        <li>40 g de granola</li>
+        <li>1 banana — primeiros 3–4 dias; trocar por maçã no restante</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon">💪</div>
+        <div class="card-info">
+          <p class="card-name">Pós-treino</p>
+          <p class="card-time">logo após · ~250 kcal</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <ul class="foods">
+        <li>2 ovos cozidos (da prep do domingo)</li>
+        <li>1 fatia de pão integral (30 g) + pasta de amendoim (15 g)</li>
+        <li>1 maçã ou laranja (120 g)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon">🌙</div>
+        <div class="card-info">
+          <p class="card-name">Jantar <span class="badge ba">rápido</span></p>
+          <p class="card-time">19–21h · ~620 kcal</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <ul class="foods">
+        <li>150 g de carne moída, atum (120 g) ou 3 ovos</li>
+        <li>150 g de macarrão integral cozido ou batata doce (200 g)</li>
+        <li>Legumes refogados: abobrinha, cenoura ou brócolis (100 g)</li>
+        <li>1 colher de sopa de azeite (10 ml)</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- DESCANSO -->
+<div class="content section" id="s-descanso">
+  <div class="meals">
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon">☕</div>
+        <div class="card-info">
+          <p class="card-name">Café da manhã</p>
+          <p class="card-time">7–8h · ~500 kcal</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <ul class="foods">
+        <li>2 ovos mexidos (100 g)</li>
+        <li>2 fatias de pão integral (60 g) + pasta de amendoim (15 g)</li>
+        <li>200 ml de leite integral</li>
+        <li>1 maçã ou pera (120 g)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon">🍎</div>
+        <div class="card-info">
+          <p class="card-name">Lanche da manhã</p>
+          <p class="card-time">10h · ~320 kcal</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <ul class="foods">
+        <li>1 pote de iogurte grego integral (170 g)</li>
+        <li>1 maçã ou laranja (120 g)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon">🍽️</div>
+        <div class="card-info">
+          <p class="card-name">Almoço</p>
+          <p class="card-time">12–13h · ~800 kcal</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <ul class="foods">
+        <li>130 g de frango grelhado</li>
+        <li>120 g de arroz cozido</li>
+        <li>80 g de feijão cozido</li>
+        <li>Salada + 1 colher de sopa de azeite (10 ml)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon">🌙</div>
+        <div class="card-info">
+          <p class="card-name">Jantar</p>
+          <p class="card-time">19–21h · ~680 kcal</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <ul class="foods">
+        <li>150 g de salmão, frango ou atum</li>
+        <li>150 g de batata doce ou arroz cozido</li>
+        <li>Legumes à vontade + 1 colher de azeite</li>
+      </ul>
+    </div>
+
+    <div class="tip">
+      <span class="tip-icon">💡</span>
+      <span>Dia de descanso: sem whey, sem banana. Reduz ~200 kcal nos carbos — proteína e gordura se mantêm.</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- DOMINGO -->
+<div class="content section" id="s-domingo">
+  <div class="meals">
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon">🍳</div>
+        <div class="card-info">
+          <p class="card-name">O que cozinhar</p>
+          <p class="card-time">~1h–1h20 no total</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <ul class="foods">
+        <li>Frango grelhado/assado — 900 g cru (rende ~750 g, 5 porções de 150 g)</li>
+        <li>Arroz — 300 g cru (rende ~750 g cozido, 5 porções de 150 g)</li>
+        <li>Feijão — 175 g cru (rende ~400 g cozido, 5 porções de 80 g)</li>
+        <li>Ovos cozidos — 10 unidades (café + pós-treino da semana)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon">📦</div>
+        <div class="card-info">
+          <p class="card-name">Montagem dos potes</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <ul class="foods">
+        <li>5 marmitas de almoço: frango 150 g + arroz 150 g + feijão 80 g</li>
+        <li>5 potinhos de café: 3 ovos cada (já cozidos, fritar na hora se preferir)</li>
+        <li>5 potinhos de lanche: iogurte grego 170 g + 1 colher pasta de amendoim</li>
+        <li>Granola porcionada em saquinhos de 40 g (5 unid., só dias de treino)</li>
+      </ul>
+    </div>
+
+    <div class="tip">
+      <span class="tip-icon">⏱️</span>
+      <span>Frango no forno enquanto cozinha arroz e feijão no fogão — tudo ao mesmo tempo. Tempo estimado: 1h–1h20.</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- COMPRAS -->
+<div class="content section" id="s-compras">
+  <div class="shop-head">
+    <p class="progress-info"><strong id="done-count">0</strong> de <strong id="total-count">0</strong> itens</p>
+    <button class="reset-btn" onclick="resetChecks()">Limpar tudo</button>
+  </div>
+  <div class="prog-bar-wrap"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+  <div id="shop-container"></div>
+</div>
+
+<script>
+var shopData = [
+  { cat: 'Proteínas', items: [
+    { name: 'Peito de frango', qty: '1,2 kg' },
+    { name: 'Ovos', qty: '30 unid.' },
+    { name: 'Iogurte grego integral', qty: '7 potes (170 g)' },
+    { name: 'Atum em lata', qty: '3 latas (120 g)' },
+    { name: 'Carne moída', qty: '500 g' },
+    { name: 'Leite integral', qty: '2 litros' }
+  ]},
+  { cat: 'Carboidratos', items: [
+    { name: 'Arroz branco', qty: '1 kg' },
+    { name: 'Feijão carioca ou preto', qty: '500 g' },
+    { name: 'Pão integral fatiado', qty: '1 pacote (500 g)' },
+    { name: 'Macarrão integral', qty: '500 g' },
+    { name: 'Batata doce', qty: '1 kg' },
+    { name: 'Granola', qty: '200 g' },
+    { name: 'Banana', qty: '1 cacho (~7 unid.)' }
+  ]},
+  { cat: 'Frutas', items: [
+    { name: 'Maçã', qty: '10 unid.' },
+    { name: 'Pera', qty: '4 unid.' },
+    { name: 'Laranja', qty: '6 unid.' }
+  ]},
+  { cat: 'Gorduras e outros', items: [
+    { name: 'Pasta de amendoim integral', qty: '1 pote (400 g)' },
+    { name: 'Azeite de oliva', qty: '500 ml' },
+    { name: 'Alface + tomate + cenoura', qty: 'para a semana' },
+    { name: 'Abobrinha ou brócolis', qty: '500 g' },
+    { name: 'Café (pó ou grão)', qty: 'conforme consumo' }
+  ]}
+];
+
+var checks = {};
+var totalItems = 0;
+var builtShop = false;
+
+function buildShop() {
+  if (builtShop) return;
+  builtShop = true;
+  var container = document.getElementById('shop-container');
+  shopData.forEach(function(group, gi) {
+    totalItems += group.items.length;
+    var wrap = document.createElement('div');
+    wrap.className = 'shop-group';
+    wrap.innerHTML = '<p class="shop-group-label">' + group.cat + '</p>';
+    var card = document.createElement('div');
+    card.className = 'shop-card';
+    group.items.forEach(function(item, ii) {
+      var id = gi + '_' + ii;
+      var li = document.createElement('div');
+      li.className = 'shop-item' + (checks[id] ? ' done' : '');
+      li.setAttribute('data-id', id);
+      li.innerHTML =
+        '<div class="checkbox"><svg viewBox="0 0 12 10"><polyline points="1,5 4.5,9 11,1"/></svg></div>' +
+        '<span class="item-name">' + item.name + '</span>' +
+        '<span class="item-qty">' + item.qty + '</span>';
+      li.addEventListener('click', function() { toggle(id, li); });
+      card.appendChild(li);
+    });
+    wrap.appendChild(card);
+    container.appendChild(wrap);
+  });
+  document.getElementById('total-count').textContent = totalItems;
+  updateProgress();
+}
+
+function toggle(id, el) {
+  checks[id] = !checks[id];
+  el.classList.toggle('done', checks[id]);
+  updateProgress();
+}
+
+function updateProgress() {
+  var done = Object.values(checks).filter(Boolean).length;
+  var pct = totalItems > 0 ? Math.round(done / totalItems * 100) : 0;
+  document.getElementById('prog-bar').style.width = pct + '%';
+  document.getElementById('done-count').textContent = done;
+}
+
+function resetChecks() {
+  checks = {};
+  document.querySelectorAll('.shop-item').forEach(function(el) {
+    el.classList.remove('done');
+  });
+  updateProgress();
+}
+
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById('s-' + id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(function(b) { b.classList.remove('on'); });
+  btn.classList.add('on');
+  if (id === 'compras') buildShop();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
